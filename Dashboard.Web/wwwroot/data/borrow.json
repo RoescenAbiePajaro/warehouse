@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "itemCode": "INV001",
+    "itemName": "Office Chair",
+    "borrowerName": "John Smith",
+    "borrowDate": "2024-01-15",
+    "returnDate": "2024-01-30",
+    "quantity": 2,
+    "status": "Returned",
+    "purpose": "Office setup for new employees"
+  },
+  {
+    "id": 2,
+    "itemCode": "INV002",
+    "itemName": "Laptop Computer",
+    "borrowerName": "Sarah Johnson",
+    "borrowDate": "2024-02-01",
+    "returnDate": "2024-02-15",
+    "quantity": 1,
+    "status": "Active",
+    "purpose": "Project work"
+  },
+  {
+    "id": 3,
+    "itemCode": "INV003",
+    "itemName": "Printer Paper",
+    "borrowerName": "Mike Wilson",
+    "borrowDate": "2024-02-10",
+    "returnDate": "2024-02-20",
+    "quantity": 5,
+    "status": "Active",
+    "purpose": "Marketing materials printing"
+  }
+]

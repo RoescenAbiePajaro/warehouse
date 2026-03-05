@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ARCH001",
+    "borrowerName": "Former Employee",
+    "borrowDate": "2023-12-01",
+    "expectedReturnDate": "2023-12-15",
+    "actualReturnDate": "2023-12-20",
+    "status": "returned",
+    "items": [
+      {
+        "itemCode": "OLD001",
+        "itemName": "Old Desktop Computer",
+        "quantity": 1,
+        "unit": "units",
+        "condition": "fair"
+      }
+    ],
+    "purpose": "Temporary assignment",
+    "approvedBy": "Manager",
+    "archivedDate": "2024-01-30",
+    "archiveReason": "Employee left company"
+  }
+]

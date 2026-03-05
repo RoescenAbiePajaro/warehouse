@@ -1,0 +1,617 @@
+
+@page
+@{
+    ViewData["Title"] = "Borrow / Issue Items";
+}
+
+<div id="borrow-page" class="page">
+    <div class="header">
+        <h1>Borrow / Issue Items</h1>
+        <p>Create and manage borrowing transactions</p>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <svg class="search-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" class="form-control" id="borrowSearch" placeholder="Search transactions...">
+        </div>
+        <select class="form-control" id="borrowStatusFilter" style="width: auto; min-width: 150px;">
+            <option value="">All Status</option>
+            <option value="released">Released</option>
+            <option value="returned">Returned</option>
+            <option value="overdue">Overdue</option>
+        </select>
+        <button class="btn btn-primary" onclick="showBorrowModal()">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+            </svg>
+            New Borrow Transaction
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Borrower</th>
+                        <th>Contact</th>
+                        <th>Items Count</th>
+                        <th>Release Date</th>
+                        <th>Expected Return</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="borrowTable">
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <svg fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                                </svg>
+                                <p>No borrow transactions yet. Create your first transaction.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Item Management Functions
+function showAddItemModal() {
+    document.getElementById('itemModalTitle').textContent = 'Add New Item wms-modal';
+    document.getElementById('itemForm').reset();
+    document.getElementById('itemId').value = '';
+    currentEditingItem = null;
+    openModal('itemModal');
+}
+
+function showEditItemModal(itemId) {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+
+    document.getElementById('itemModalTitle').textContent = 'Edit Item';
+    document.getElementById('itemId').value = item.id;
+    document.getElementById('itemName').value = item.name;
+    document.getElementById('itemCategory').value = item.category;
+    document.getElementById('itemDescription').value = item.description;
+    document.getElementById('itemQuantity').value = item.totalQty;
+    document.getElementById('itemMinStock').value = item.minStock;
+    document.getElementById('itemUnit').value = item.unit;
+    currentEditingItem = item;
+    openModal('itemModal');
+}
+
+function saveItem() {
+    const form = document.getElementById('itemForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    const itemId = document.getElementById('itemId').value;
+    const itemData = {
+        name: document.getElementById('itemName').value,
+        category: document.getElementById('itemCategory').value,
+        description: document.getElementById('itemDescription').value,
+        totalQty: parseInt(document.getElementById('itemQuantity').value),
+        minStock: parseInt(document.getElementById('itemMinStock').value),
+        unit: document.getElementById('itemUnit').value
+    };
+
+    if (itemId) {
+        // Edit existing item
+        const item = inventory.find(i => i.id === itemId);
+        const oldQty = item.totalQty;
+        const oldAvailable = item.availableQty;
+        const borrowed = oldQty - oldAvailable;
+
+        Object.assign(item, itemData);
+        item.availableQty = itemData.totalQty - borrowed;
+        item.status = getItemStatus(item);
+
+        if (oldQty !== itemData.totalQty) {
+            addStockLog(item, 'adjusted', itemData.totalQty - oldQty, oldQty, itemData.totalQty, 'Manual adjustment');
+        }
+
+        showToast('Item updated successfully', 'success');
+    } else {
+        // Add new item
+        const newItem = {
+            id: generateId('ITEM'),
+            code: `ITEM-${String(itemCounter).padStart(4, '0')}`,
+            ...itemData,
+            availableQty: itemData.totalQty,
+            status: 'available',
+            createdAt: new Date().toISOString()
+        };
+        inventory.push(newItem);
+        itemCounter++;
+        localStorage.setItem('wms_itemCounter', itemCounter);
+        addStockLog(newItem, 'added', newItem.totalQty, 0, newItem.totalQty, 'Initial stock');
+        showToast('Item added successfully', 'success');
+    }
+
+    saveData();
+    closeModal('itemModal');
+    loadInventory();
+    loadDashboard();
+}
+
+function showAdjustModal(itemId) {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+
+    document.getElementById('adjustItemId').value = item.id;
+    document.getElementById('adjustItemName').value = `${item.code} - ${item.name}`;
+    document.getElementById('adjustCurrentQty').value = `${item.totalQty} ${item.unit}`;
+    document.getElementById('adjustNewQty').value = item.totalQty;
+    document.getElementById('adjustReason').value = '';
+    openModal('adjustModal');
+}
+
+function saveAdjustment() {
+    const itemId = document.getElementById('adjustItemId').value;
+    const newQty = parseInt(document.getElementById('adjustNewQty').value);
+    const reason = document.getElementById('adjustReason').value;
+
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+
+    const oldQty = item.totalQty;
+    const borrowed = oldQty - item.availableQty;
+
+    item.totalQty = newQty;
+    item.availableQty = Math.max(0, newQty - borrowed);
+    item.status = getItemStatus(item);
+
+    addStockLog(item, 'adjusted', newQty - oldQty, oldQty, newQty, reason || 'Stock adjustment');
+
+    saveData();
+    closeModal('adjustModal');
+    showToast('Quantity adjusted successfully', 'success');
+    loadInventory();
+    loadDashboard();
+}
+
+function archiveItem(itemId) {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+
+    if (item.status === 'archived') {
+        item.status = getItemStatus(item);
+        showToast('Item restored successfully', 'success');
+    } else {
+        if (item.totalQty !== item.availableQty) {
+            showToast('Cannot archive item with active borrowings', 'error');
+            return;
+        }
+        item.status = 'archived';
+        item.archivedAt = new Date().toISOString();
+        addStockLog(item, 'archived', 0, item.totalQty, item.totalQty, 'Item archived');
+        showToast('Item archived successfully', 'success');
+    }
+
+    saveData();
+    loadInventory();
+    loadDashboard();
+}
+
+function deleteItemPermanently(itemId) {
+    if (confirm('Are you sure you want to permanently delete this item? This action cannot be undone.')) {
+        const index = inventory.findIndex(i => i.id === itemId);
+        if (index > -1) {
+            inventory.splice(index, 1);
+            saveData();
+            showToast('Item deleted permanently', 'success');
+            loadArchive();
+        }
+    }
+}
+
+// Borrow Functions
+function showBorrowModal() {
+    document.getElementById('borrowForm').reset();
+    document.getElementById('borrowItems').innerHTML = '';
+    addBorrowItem();
+    openModal('borrowModal');
+}
+
+let borrowItemCounter = 0;
+function addBorrowItem() {
+    const container = document.getElementById('borrowItems');
+    const itemId = borrowItemCounter++;
+    const availableItems = inventory.filter(item => item.status !== 'archived' && item.availableQty > 0);
+
+    const itemHtml = `
+        <div class="item-row" id="borrowItem${itemId}">
+            <div class="form-group">
+                <label class="form-label">Item</label>
+                <select class="form-control item-select" data-item-id="${itemId}" onchange="updateAvailableQty(${itemId})" required>
+                    <option value="">Select Item</option>
+                    ${availableItems.map(item =>
+        `<option value="${item.id}" data-available="${item.availableQty}" data-unit="${item.unit}">
+                            ${item.code} - ${item.name}
+                        </option>`
+    ).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Available</label>
+                <input type="text" class="form-control" id="available${itemId}" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Quantity</label>
+                <input type="number" class="form-control" id="qty${itemId}" min="1" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Condition</label>
+                <select class="form-control" id="condition${itemId}">
+                    <option value="good">Good</option>
+                    <option value="with issue">With Issue</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" style="opacity: 0;">Remove</label>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeBorrowItem(${itemId})" style="width: 100%;">Remove</button>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', itemHtml);
+}
+
+function removeBorrowItem(itemId) {
+    const element = document.getElementById(`borrowItem${itemId}`);
+    if (element) {
+        element.remove();
+    }
+}
+
+function updateAvailableQty(itemId) {
+    const select = document.querySelector(`[data-item-id="${itemId}"]`);
+    const option = select.options[select.selectedIndex];
+    const available = option.dataset.available || '';
+    const unit = option.dataset.unit || '';
+    document.getElementById(`available${itemId}`).value = available ? `${available} ${unit}` : '';
+}
+
+function saveBorrowTransaction() {
+    const form = document.getElementById('borrowForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    // Collect items
+    const itemRows = document.querySelectorAll('#borrowItems .item-row');
+    const items = [];
+    let valid = true;
+
+    itemRows.forEach(row => {
+        const select = row.querySelector('.item-select');
+        const qtyInput = row.querySelector('[id^="qty"]');
+        const conditionSelect = row.querySelector('[id^="condition"]');
+
+        if (!select.value || !qtyInput.value) {
+            valid = false;
+            return;
+        }
+
+        const item = inventory.find(i => i.id === select.value);
+        const qty = parseInt(qtyInput.value);
+
+        if (qty > item.availableQty) {
+            showToast(`Insufficient quantity for ${item.name}. Available: ${item.availableQty}`, 'error');
+            valid = false;
+            return;
+        }
+
+        items.push({
+            itemId: item.id,
+            itemCode: item.code,
+            itemName: item.name,
+            quantity: qty,
+            unit: item.unit,
+            conditionBefore: conditionSelect.value
+        });
+    });
+
+    if (!valid || items.length === 0) {
+        showToast('Please add at least one valid item', 'error');
+        return;
+    }
+
+    // Create transaction
+    const transaction = {
+        id: `TXN-${String(transactionCounter).padStart(4, '0')}`,
+        borrowerName: document.getElementById('borrowerName').value,
+        borrowerContact: document.getElementById('borrowerContact').value,
+        dateRequested: new Date().toISOString(),
+        expectedReturnDate: document.getElementById('expectedReturnDate').value,
+        purpose: document.getElementById('borrowPurpose').value,
+        location: document.getElementById('borrowLocation').value,
+        items: items,
+        status: 'released',
+        releaseDate: new Date().toISOString(),
+        releasedBy: 'Supervisor',
+        createdAt: new Date().toISOString(),
+        archived: false
+    };
+
+    transactions.push(transaction);
+    transactionCounter++;
+    localStorage.setItem('wms_transactionCounter', transactionCounter);
+
+    // Update inventory
+    items.forEach(item => {
+        const invItem = inventory.find(i => i.id === item.itemId);
+        invItem.availableQty -= item.quantity;
+        invItem.status = getItemStatus(invItem);
+        addStockLog(invItem, 'borrowed', -item.quantity, invItem.totalQty, invItem.availableQty, `Transaction: ${transaction.id}`);
+    });
+
+    saveData();
+    closeModal('borrowModal');
+    showToast('Transaction created successfully', 'success');
+    loadBorrowTransactions();
+    loadDashboard();
+}
+
+// Transaction Details Functions
+function viewTransactionDetails(transactionId) {
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    currentTransactionId = transactionId;
+    const status = getTransactionStatus(transaction);
+    const canEdit = status === 'released';
+
+    const content = `
+        <div style="display: grid; gap: 1.5rem;">
+            <div>
+                <h4 style="margin-bottom: 1rem; color: var(--primary);">Transaction Information</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div>
+                        <strong>Transaction ID:</strong><br>${transaction.id}
+                    </div>
+                    <div>
+                        <strong>Status:</strong><br>${getStatusBadge(transaction)}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center;">
+                    <span>Borrower Details</span>
+                    ${canEdit ? '<button class="btn btn-sm btn-outline" onclick="enableTransactionEdit()">Edit Details</button>' : ''}
+                </h4>
+                <form id="transactionDetailsForm">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Borrower Name</label>
+                            <input type="text" class="form-control" id="editBorrowerName" value="${transaction.borrowerName}" ${!canEdit ? 'readonly' : 'disabled'}>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Contact Number</label>
+                            <input type="text" class="form-control" id="editBorrowerContact" value="${transaction.borrowerContact || ''}" ${!canEdit ? 'readonly' : 'disabled'}>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Location of Use</label>
+                            <input type="text" class="form-control" id="editBorrowerLocation" value="${transaction.location || ''}" ${!canEdit ? 'readonly' : 'disabled'}>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Purpose</label>
+                            <textarea class="form-control" id="editTransactionPurpose" ${!canEdit ? 'readonly' : 'disabled'}>${transaction.purpose}</textarea>
+                        </div>
+                    </div>
+                    ${canEdit ? '<button type="button" class="btn btn-primary mt-1" id="saveTransactionDetailsBtn" onclick="saveTransactionDetails()" style="display: none;">Save Changes</button>' : ''}
+                </form>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom: 1rem; color: var(--primary);">Timeline</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div>
+                        <strong>Date Requested:</strong><br>${formatDateTime(transaction.dateRequested)}
+                    </div>
+                    <div>
+                        <strong>Expected Return:</strong><br>${formatDate(transaction.expectedReturnDate)}
+                    </div>
+                    <div>
+                        <strong>Release Date:</strong><br>${formatDateTime(transaction.releaseDate)}
+                    </div>
+                    <div>
+                        <strong>Released By:</strong><br>${transaction.releasedBy}
+                    </div>
+                    ${transaction.actualReturnDate ? `
+                        <div>
+                            <strong>Actual Return Date:</strong><br>${formatDateTime(transaction.actualReturnDate)}
+                        </div>
+                        <div>
+                            <strong>Received By:</strong><br>${transaction.receivedBy}
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom: 1rem; color: var(--primary);">Borrowed Items</h4>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item Code</th>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Condition (Release)</th>
+                            ${transaction.actualReturnDate ? '<th>Condition (Return)</th>' : ''}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${transaction.items.map(item => `
+                            <tr>
+                                <td>${item.itemCode}</td>
+                                <td>${item.itemName}</td>
+                                <td>${item.quantity} ${item.unit}</td>
+                                <td>${item.conditionBefore}</td>
+                                ${transaction.actualReturnDate ? `<td>${item.conditionAfter || '-'}</td>` : ''}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            ${transaction.returnNotes ? `
+                <div>
+                    <strong>Return Notes:</strong><br>${transaction.returnNotes}
+                </div>
+            ` : ''}
+        </div>
+    `;
+
+    document.getElementById('transactionDetailContent').innerHTML = content;
+    document.getElementById('returnBtn').style.display = status === 'released' ? 'inline-flex' : 'none';
+    openModal('transactionDetailModal');
+}
+
+function enableTransactionEdit() {
+    document.getElementById('editBorrowerName').disabled = false;
+    document.getElementById('editBorrowerContact').disabled = false;
+    document.getElementById('editBorrowerLocation').disabled = false;
+    document.getElementById('editTransactionPurpose').disabled = false;
+    document.getElementById('saveTransactionDetailsBtn').style.display = 'inline-flex';
+}
+
+function saveTransactionDetails() {
+    const transaction = transactions.find(t => t.id === currentTransactionId);
+    if (!transaction) return;
+
+    transaction.borrowerName = document.getElementById('editBorrowerName').value;
+    transaction.borrowerContact = document.getElementById('editBorrowerContact').value;
+    transaction.location = document.getElementById('editBorrowerLocation').value;
+    transaction.purpose = document.getElementById('editTransactionPurpose').value;
+
+    saveData();
+    showToast('Transaction details updated successfully', 'success');
+    viewTransactionDetails(currentTransactionId);
+    loadBorrowTransactions();
+    loadAllTransactions();
+}
+
+// Return Processing Functions
+function showReturnModal(transactionId) {
+    if (transactionId) {
+        currentTransactionId = transactionId;
+    }
+
+    const transaction = transactions.find(t => t.id === currentTransactionId);
+    if (!transaction) return;
+
+    closeModal('transactionDetailModal');
+
+    document.getElementById('returnTransactionId').value = transaction.id;
+
+    const itemsHtml = transaction.items.map((item, index) => `
+        <div class="card" style="margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; align-items: end;">
+                <div>
+                    <strong>${item.itemCode} - ${item.itemName}</strong><br>
+                    <span class="text-secondary">Quantity: ${item.quantity} ${item.unit}</span>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Condition on Return</label>
+                    <select class="form-control" id="returnCondition${index}">
+                        <option value="good">Good</option>
+                        <option value="damaged">Damaged</option>
+                        <option value="incomplete">Incomplete</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Notes</label>
+                    <input type="text" class="form-control" id="returnItemNotes${index}" placeholder="Optional">
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('returnItemsList').innerHTML = itemsHtml;
+    openModal('returnModal');
+}
+
+function processReturn() {
+    const transactionId = document.getElementById('returnTransactionId').value;
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    // Collect return information
+    transaction.items.forEach((item, index) => {
+        item.conditionAfter = document.getElementById(`returnCondition${index}`).value;
+        item.returnNotes = document.getElementById(`returnItemNotes${index}`).value;
+    });
+
+    transaction.actualReturnDate = new Date().toISOString();
+    transaction.receivedBy = 'Supervisor';
+    transaction.returnNotes = document.getElementById('returnNotes').value;
+    transaction.status = 'returned';
+
+    // Update inventory
+    transaction.items.forEach(item => {
+        const invItem = inventory.find(i => i.id === item.itemId);
+        invItem.availableQty += item.quantity;
+        invItem.status = getItemStatus(invItem);
+        addStockLog(invItem, 'returned', item.quantity, invItem.totalQty, invItem.availableQty, `Transaction: ${transaction.id}`);
+    });
+
+    saveData();
+    closeModal('returnModal');
+    showToast('Return processed successfully', 'success');
+    loadBorrowTransactions();
+    loadAllTransactions();
+    loadDashboard();
+}
+
+// Archive Functions
+function archiveTransaction(transactionId) {
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    if (confirm(`Are you sure you want to archive transaction ${transaction.id}?`)) {
+        transaction.archived = true;
+        transaction.archivedAt = new Date().toISOString();
+        saveData();
+        showToast('Transaction archived successfully', 'success');
+        loadAllTransactions();
+        loadArchive();
+    }
+}
+
+function restoreTransaction(transactionId) {
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    transaction.archived = false;
+    delete transaction.archivedAt;
+    saveData();
+    showToast('Transaction restored successfully', 'success');
+    loadArchive();
+    loadAllTransactions();
+}
+
+function deleteTransactionPermanently(transactionId) {
+    if (confirm('Are you sure you want to permanently delete this transaction? This action cannot be undone.')) {
+        const index = transactions.findIndex(t => t.id === transactionId);
+        if (index > -1) {
+            transactions.splice(index, 1);
+            saveData();
+            showToast('Transaction deleted permanently', 'success');
+            loadArchive();
+        }
+    }
+}
+</script>

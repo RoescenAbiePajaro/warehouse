@@ -1,0 +1,188 @@
+@page
+@{
+    ViewData["Title"] = "Archive";
+}
+
+<div id="archive-page" class="page">
+    <div class="header">
+        <h1>Archive</h1>
+        <p>View and manage archived items and transactions</p>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+        <button class="btn btn-outline" onclick="showArchiveSection('items')">Archived Items</button>
+        <button class="btn btn-outline" onclick="showArchiveSection('transactions')">Archived Transactions</button>
+    </div>
+
+    <div id="archivedItemsSection">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Archived Items</h2>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item Code</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Last Quantity</th>
+                            <th>Archived Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archivedItemsTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="archivedTransactionsSection" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Archived Transactions</h2>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Borrower</th>
+                            <th>Items Count</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archivedTransactionsTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadArchivedItems();
+    showArchiveSection('items');
+});
+
+function showArchiveSection(section) {
+    const itemsSection = document.getElementById('archivedItemsSection');
+    const transactionsSection = document.getElementById('archivedTransactionsSection');
+    
+    // Update button states
+    document.querySelectorAll('.btn-outline').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    if (section === 'items') {
+        itemsSection.classList.remove('hidden');
+        transactionsSection.classList.add('hidden');
+        loadArchivedItems();
+    } else {
+        itemsSection.classList.add('hidden');
+        transactionsSection.classList.remove('hidden');
+        loadArchivedTransactions();
+    }
+}
+
+async function loadArchivedItems() {
+    try {
+        const response = await fetch('/wwwroot/data/archived-items.json');
+        const items = await response.json();
+        
+        const tableBody = document.getElementById('archivedItemsTable');
+        
+        if (items.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <p>No archived items found.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = items.map(item => `
+                <tr>
+                    <td>${item.itemCode}</td>
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td>${item.totalQuantity} ${item.unit}</td>
+                    <td>${item.archivedDate}</td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewArchivedItem('${item.itemCode}')">View</button>
+                        <button class="btn btn-sm btn-success" onclick="restoreItem('${item.itemCode}')">Restore</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading archived items:', error);
+    }
+}
+
+async function loadArchivedTransactions() {
+    try {
+        const response = await fetch('/wwwroot/data/archived-transactions.json');
+        const transactions = await response.json();
+        
+        const tableBody = document.getElementById('archivedTransactionsTable');
+        
+        if (transactions.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <p>No archived transactions found.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = transactions.map(trx => `
+                <tr>
+                    <td>${trx.id}</td>
+                    <td>${trx.borrowerName}</td>
+                    <td>${trx.items.length}</td>
+                    <td>${trx.borrowDate}</td>
+                    <td><span class="status-badge status-${trx.status}">${trx.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewArchivedTransaction('${trx.id}')">View</button>
+                        <button class="btn btn-sm btn-success" onclick="restoreTransaction('${trx.id}')">Restore</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading archived transactions:', error);
+    }
+}
+
+function viewArchivedItem(itemCode) {
+    alert(`Archived Item Details: ${itemCode}\n(Note: This is a demo with static data)`);
+}
+
+function viewArchivedTransaction(transactionId) {
+    alert(`Archived Transaction Details: ${transactionId}\n(Note: This is a demo with static data)`);
+}
+
+function restoreItem(itemCode) {
+    if (confirm(`Are you sure you want to restore item ${itemCode}?`)) {
+        alert(`Item ${itemCode} restored successfully! (Note: This is a demo with static data)`);
+        loadArchivedItems();
+    }
+}
+
+function restoreTransaction(transactionId) {
+    if (confirm(`Are you sure you want to restore transaction ${transactionId}?`)) {
+        alert(`Transaction ${transactionId} restored successfully! (Note: This is a demo with static data)`);
+        loadArchivedTransactions();
+    }
+}
+</script>

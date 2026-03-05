@@ -1,0 +1,135 @@
+@page "/borrow"
+
+<PageTitle>Borrow/Issue</PageTitle>
+
+<h3>Borrow/Issue Items</h3>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Borrow Item Form</h5>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="itemName" class="form-label">Item Name</label>
+                            <select class="form-select" id="itemName">
+                                <option selected="">Select an item...</option>
+                                <option>Laptop - Dell XPS 13</option>
+                                <option>Projector - Epson EB-X41</option>
+                                <option>HDMI Cable - 10ft</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="borrowerName" class="form-label">Borrower Name</label>
+                            <input type="text" class="form-control" id="borrowerName" placeholder="Enter borrower name">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="borrowDate" class="form-label">Borrow Date</label>
+                            <input type="date" class="form-control" id="borrowDate">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="returnDate" class="form-label">Expected Return Date</label>
+                            <input type="date" class="form-control" id="returnDate">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="quantity" class="form-label">Quantity</label>
+                            <input type="number" class="form-control" id="quantity" min="1" value="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="purpose" class="form-label">Purpose</label>
+                            <input type="text" class="form-control" id="purpose" placeholder="Enter purpose">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="notes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Borrow Item</button>
+                    <button type="reset" class="btn btn-secondary">Reset</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">24</h4>
+                        <small>Items Borrowed Today</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">18</h4>
+                        <small>Items Returned Today</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-warning">378</h4>
+                        <small>Currently Borrowed</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-danger">12</h4>
+                        <small>Overdue Items</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h5>Recent Borrow Transactions</h5>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Item</th>
+                        <th>Borrower</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>T001</td>
+                        <td>Laptop - Dell XPS 13</td>
+                        <td>John Doe</td>
+                        <td>Mar 3, 2026</td>
+                        <td>Mar 17, 2026</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Return</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>T002</td>
+                        <td>Projector - Epson EB-X41</td>
+                        <td>Jane Smith</td>
+                        <td>Mar 1, 2026</td>
+                        <td>Mar 15, 2026</td>
+                        <td><span class="badge bg-warning">Due Soon</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Return</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

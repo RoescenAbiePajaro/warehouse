@@ -1,0 +1,59 @@
+[
+  {
+    "id": "TRX001",
+    "borrowerName": "John Smith",
+    "borrowDate": "2024-02-15",
+    "expectedReturnDate": "2024-02-29",
+    "actualReturnDate": null,
+    "status": "released",
+    "items": [
+      {
+        "itemCode": "INV001",
+        "itemName": "Office Chair",
+        "quantity": 2,
+        "unit": "pcs",
+        "condition": "good"
+      }
+    ],
+    "purpose": "Office setup for new employees",
+    "approvedBy": "Manager"
+  },
+  {
+    "id": "TRX002",
+    "borrowerName": "Sarah Johnson",
+    "borrowDate": "2024-02-01",
+    "expectedReturnDate": "2024-02-15",
+    "actualReturnDate": "2024-02-14",
+    "status": "returned",
+    "items": [
+      {
+        "itemCode": "INV002",
+        "itemName": "Laptop Computer",
+        "quantity": 1,
+        "unit": "units",
+        "condition": "good"
+      }
+    ],
+    "purpose": "Project work",
+    "approvedBy": "Manager"
+  },
+  {
+    "id": "TRX003",
+    "borrowerName": "Mike Wilson",
+    "borrowDate": "2024-02-10",
+    "expectedReturnDate": "2024-02-20",
+    "actualReturnDate": null,
+    "status": "released",
+    "items": [
+      {
+        "itemCode": "INV003",
+        "itemName": "Printer Paper",
+        "quantity": 5,
+        "unit": "reams",
+        "condition": "good"
+      }
+    ],
+    "purpose": "Marketing materials printing",
+    "approvedBy": "Supervisor"
+  }
+]

@@ -1,0 +1,701 @@
+
+@page
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div id="reports-page" class="page">
+    <div class="header">
+        <h1>Reports</h1>
+        <p>Generate and export various warehouse reports</p>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <button class="stat-card" onclick="generateReport('daily-borrow')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Daily Borrow Report</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Today's borrowing activity</div>
+        </button>
+        <button class="stat-card success" onclick="generateReport('monthly-borrow')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Monthly Borrow Report</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">This month's transactions</div>
+        </button>
+        <button class="stat-card info" onclick="generateReport('most-borrowed')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Most Borrowed Items</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Top borrowed items</div>
+        </button>
+        <button class="stat-card warning" onclick="generateReport('frequent-borrowers')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Frequent Borrowers</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Most active borrowers</div>
+        </button>
+        <button class="stat-card danger" onclick="generateReport('overdue')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Overdue Report</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Currently overdue items</div>
+        </button>
+        <button class="stat-card" onclick="generateReport('damage')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Damage Report</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Damaged/incomplete returns</div>
+        </button>
+        <button class="stat-card success" onclick="generateReport('inventory-valuation')" style="cursor: pointer; border: none; text-align: left; transition: all 0.2s;">
+            <div class="stat-label">Inventory Valuation</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Current inventory status</div>
+        </button>
+    </div>
+
+    <div class="card" id="reportContent" style="display: none;">
+        <div class="card-header">
+            <h2 class="card-title" id="reportTitle"></h2>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-sm btn-outline" onclick="exportReport('pdf')">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z" />
+                    </svg>
+                    PDF
+                </button>
+                <button class="btn btn-sm btn-outline" onclick="exportReport('excel')">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z" />
+                    </svg>
+                    Excel
+                </button>
+                <button class="btn btn-sm btn-outline" onclick="exportReport('print')">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
+                    </svg>
+                    Print
+                </button>
+            </div>
+        </div>
+        <div id="reportData"></div>
+    </div>
+</div>
+
+<script>
+let currentReportData = null;
+let currentReportType = null;
+
+function loadReports() {
+    const reportContent = document.getElementById('reportContent');
+    if (reportContent) {
+        reportContent.style.display = 'none';
+    }
+}
+
+function generateReport(reportType) {
+    currentReportType = reportType;
+    let reportTitle = '';
+    let reportData = null;
+
+    switch (reportType) {
+        case 'daily-borrow':
+            reportTitle = 'Daily Borrow Report';
+            reportData = generateDailyBorrowReport();
+            break;
+        case 'monthly-borrow':
+            reportTitle = 'Monthly Borrow Report';
+            reportData = generateMonthlyBorrowReport();
+            break;
+        case 'most-borrowed':
+            reportTitle = 'Most Borrowed Items Report';
+            reportData = generateMostBorrowedReport();
+            break;
+        case 'frequent-borrowers':
+            reportTitle = 'Frequent Borrowers Report';
+            reportData = generateFrequentBorrowersReport();
+            break;
+        case 'overdue':
+            reportTitle = 'Overdue Report';
+            reportData = generateOverdueReport();
+            break;
+        case 'damage':
+            reportTitle = 'Damage Report';
+            reportData = generateDamageReport();
+            break;
+        case 'inventory-valuation':
+            reportTitle = 'Inventory Valuation Report';
+            reportData = generateInventoryValuationReport();
+            break;
+    }
+
+    currentReportData = reportData;
+    document.getElementById('reportTitle').textContent = reportTitle;
+    document.getElementById('reportData').innerHTML = reportData;
+    document.getElementById('reportContent').style.display = 'block';
+}
+
+function generateDailyBorrowReport() {
+    const today = new Date().toISOString().split('T')[0];
+    const todayTransactions = transactions.filter(t => {
+        const tDate = t.releaseDate.split('T')[0];
+        return tDate === today && !t.archived;
+    });
+
+    if (todayTransactions.length === 0) {
+        return '<div class="empty-state"><p>No borrowing transactions today</p></div>';
+    }
+
+    const totalItems = todayTransactions.reduce((sum, t) => sum + t.items.length, 0);
+    const totalQty = todayTransactions.reduce((sum, t) =>
+        sum + t.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+    );
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Transactions</div>
+                    <div class="stat-value">${todayTransactions.length}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Total Items Borrowed</div>
+                    <div class="stat-value">${totalItems}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-label">Total Quantity</div>
+                    <div class="stat-value">${totalQty}</div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Borrower</th>
+                            <th>Items</th>
+                            <th>Time</th>
+                            <th>Expected Return</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${todayTransactions.map(t => `
+                            <tr>
+                                <td><strong>${t.id}</strong></td>
+                                <td>${t.borrowerName}</td>
+                                <td>${t.items.map(item => `${item.itemName} (${item.quantity})`).join(', ')}</td>
+                                <td>${new Date(t.releaseDate).toLocaleTimeString()}</td>
+                                <td>${formatDate(t.expectedReturnDate)}</td>
+                                <td>${getStatusBadge(t)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateMonthlyBorrowReport() {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    const monthlyTransactions = transactions.filter(t => {
+        const tDate = new Date(t.releaseDate);
+        return tDate.getMonth() === currentMonth &&
+            tDate.getFullYear() === currentYear &&
+            !t.archived;
+    });
+
+    if (monthlyTransactions.length === 0) {
+        return '<div class="empty-state"><p>No borrowing transactions this month</p></div>';
+    }
+
+    const totalItems = monthlyTransactions.reduce((sum, t) => sum + t.items.length, 0);
+    const totalQty = monthlyTransactions.reduce((sum, t) =>
+        sum + t.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+    );
+    const returned = monthlyTransactions.filter(t => t.status === 'returned').length;
+    const active = monthlyTransactions.filter(t => t.status === 'released').length;
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Transactions</div>
+                    <div class="stat-value">${monthlyTransactions.length}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Returned</div>
+                    <div class="stat-value">${returned}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-label">Active</div>
+                    <div class="stat-value">${active}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Total Quantity</div>
+                    <div class="stat-value">${totalQty}</div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Borrower</th>
+                            <th>Items Count</th>
+                            <th>Date</th>
+                            <th>Expected Return</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${monthlyTransactions.map(t => `
+                            <tr>
+                                <td><strong>${t.id}</strong></td>
+                                <td>${t.borrowerName}</td>
+                                <td>${t.items.length}</td>
+                                <td>${formatDate(t.releaseDate)}</td>
+                                <td>${formatDate(t.expectedReturnDate)}</td>
+                                <td>${getStatusBadge(t)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateMostBorrowedReport() {
+    const itemBorrowCount = {};
+
+    transactions.filter(t => !t.archived).forEach(t => {
+        t.items.forEach(item => {
+            if (!itemBorrowCount[item.itemId]) {
+                itemBorrowCount[item.itemId] = {
+                    code: item.itemCode,
+                    name: item.itemName,
+                    totalBorrowed: 0,
+                    totalQuantity: 0,
+                    transactionCount: 0
+                };
+            }
+            itemBorrowCount[item.itemId].totalQuantity += item.quantity;
+            itemBorrowCount[item.itemId].transactionCount += 1;
+        });
+    });
+
+    const sorted = Object.values(itemBorrowCount).sort((a, b) => b.transactionCount - a.transactionCount);
+
+    if (sorted.length === 0) {
+        return '<div class="empty-state"><p>No borrowing data available</p></div>';
+    }
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Item Code</th>
+                            <th>Item Name</th>
+                            <th>Times Borrowed</th>
+                            <th>Total Quantity Borrowed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sorted.slice(0, 20).map((item, index) => `
+                            <tr>
+                                <td><strong>#${index + 1}</strong></td>
+                                <td>${item.code}</td>
+                                <td>${item.name}</td>
+                                <td>${item.transactionCount}</td>
+                                <td>${item.totalQuantity}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateFrequentBorrowersReport() {
+    const borrowerStats = {};
+
+    transactions.filter(t => !t.archived).forEach(t => {
+        if (!borrowerStats[t.borrowerName]) {
+            borrowerStats[t.borrowerName] = {
+                name: t.borrowerName,
+                contact: t.borrowerContact || '-',
+                transactionCount: 0,
+                totalItems: 0,
+                returned: 0,
+                active: 0
+            };
+        }
+        borrowerStats[t.borrowerName].transactionCount += 1;
+        borrowerStats[t.borrowerName].totalItems += t.items.length;
+        if (t.status === 'returned') {
+            borrowerStats[t.borrowerName].returned += 1;
+        } else {
+            borrowerStats[t.borrowerName].active += 1;
+        }
+    });
+
+    const sorted = Object.values(borrowerStats).sort((a, b) => b.transactionCount - a.transactionCount);
+
+    if (sorted.length === 0) {
+        return '<div class="empty-state"><p>No borrower data available</p></div>';
+    }
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Borrower Name</th>
+                            <th>Contact</th>
+                            <th>Total Transactions</th>
+                            <th>Total Items</th>
+                            <th>Returned</th>
+                            <th>Active</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sorted.slice(0, 20).map((borrower, index) => `
+                            <tr>
+                                <td><strong>#${index + 1}</strong></td>
+                                <td>${borrower.name}</td>
+                                <td>${borrower.contact}</td>
+                                <td>${borrower.transactionCount}</td>
+                                <td>${borrower.totalItems}</td>
+                                <td><span class="badge badge-success">${borrower.returned}</span></td>
+                                <td><span class="badge badge-info">${borrower.active}</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateOverdueReport() {
+    const overdueTransactions = transactions.filter(t => isOverdue(t) && !t.archived);
+
+    if (overdueTransactions.length === 0) {
+        return '<div class="empty-state"><p>No overdue items</p></div>';
+    }
+
+    const totalOverdueItems = overdueTransactions.reduce((sum, t) => sum + t.items.length, 0);
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div class="stat-card danger">
+                    <div class="stat-label">Overdue Transactions</div>
+                    <div class="stat-value">${overdueTransactions.length}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Total Overdue Items</div>
+                    <div class="stat-value">${totalOverdueItems}</div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Borrower</th>
+                            <th>Contact</th>
+                            <th>Items</th>
+                            <th>Expected Return</th>
+                            <th>Days Overdue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${overdueTransactions.map(t => {
+        const today = new Date();
+        const expectedDate = new Date(t.expectedReturnDate);
+        const daysOverdue = Math.floor((today - expectedDate) / (1000 * 60 * 60 * 24));
+        return `
+                                <tr>
+                                    <td><strong>${t.id}</strong></td>
+                                    <td>${t.borrowerName}</td>
+                                    <td>${t.borrowerContact || '-'}</td>
+                                    <td>${t.items.map(item => `${item.itemName} (${item.quantity})`).join(', ')}</td>
+                                    <td>${formatDate(t.expectedReturnDate)}</td>
+                                    <td><span class="badge badge-danger">${daysOverdue} days</span></td>
+                                </tr>
+                            `;
+    }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateDamageReport() {
+    const damagedReturns = transactions.filter(t =>
+        t.status === 'returned' &&
+        t.items.some(item => item.conditionAfter === 'damaged' || item.conditionAfter === 'incomplete') &&
+        !t.archived
+    );
+
+    if (damagedReturns.length === 0) {
+        return '<div class="empty-state"><p>No damage reports</p></div>';
+    }
+
+    const damageData = [];
+    damagedReturns.forEach(t => {
+        t.items.forEach(item => {
+            if (item.conditionAfter === 'damaged' || item.conditionAfter === 'incomplete') {
+                damageData.push({
+                    transactionId: t.id,
+                    borrower: t.borrowerName,
+                    itemCode: item.itemCode,
+                    itemName: item.itemName,
+                    quantity: item.quantity,
+                    condition: item.conditionAfter,
+                    returnDate: t.actualReturnDate,
+                    notes: item.returnNotes || '-'
+                });
+            }
+        });
+    });
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div class="stat-card danger" style="margin-bottom: 2rem;">
+                <div class="stat-label">Total Damaged/Incomplete Returns</div>
+                <div class="stat-value">${damageData.length}</div>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Borrower</th>
+                            <th>Item Code</th>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Condition</th>
+                            <th>Return Date</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${damageData.map(d => `
+                            <tr>
+                                <td><strong>${d.transactionId}</strong></td>
+                                <td>${d.borrower}</td>
+                                <td>${d.itemCode}</td>
+                                <td>${d.itemName}</td>
+                                <td>${d.quantity}</td>
+                                <td><span class="badge badge-danger">${d.condition}</span></td>
+                                <td>${formatDate(d.returnDate)}</td>
+                                <td>${d.notes}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function generateInventoryValuationReport() {
+    const activeInventory = inventory.filter(item => item.status !== 'archived');
+
+    if (activeInventory.length === 0) {
+        return '<div class="empty-state"><p>No inventory data available</p></div>';
+    }
+
+    const totalItems = activeInventory.length;
+    const totalQuantity = activeInventory.reduce((sum, item) => sum + item.totalQty, 0);
+    const availableQuantity = activeInventory.reduce((sum, item) => sum + item.availableQty, 0);
+    const borrowedQuantity = totalQuantity - availableQuantity;
+
+    const categories = {};
+    activeInventory.forEach(item => {
+        if (!categories[item.category]) {
+            categories[item.category] = {
+                count: 0,
+                totalQty: 0,
+                availableQty: 0
+            };
+        }
+        categories[item.category].count += 1;
+        categories[item.category].totalQty += item.totalQty;
+        categories[item.category].availableQty += item.availableQty;
+    });
+
+    return `
+        <div style="padding: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Items</div>
+                    <div class="stat-value">${totalItems}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Total Quantity</div>
+                    <div class="stat-value">${totalQuantity}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-label">Available</div>
+                    <div class="stat-value">${availableQuantity}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Currently Borrowed</div>
+                    <div class="stat-value">${borrowedQuantity}</div>
+                </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem; color: var(--primary);">By Category</h4>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Item Count</th>
+                            <th>Total Quantity</th>
+                            <th>Available</th>
+                            <th>Borrowed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(categories).map(([category, data]) => `
+                            <tr>
+                                <td><strong>${category}</strong></td>
+                                <td>${data.count}</td>
+                                <td>${data.totalQty}</td>
+                                <td>${data.availableQty}</td>
+                                <td>${data.totalQty - data.availableQty}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem; color: var(--primary);">All Items</h4>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item Code</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Total Quantity</th>
+                            <th>Available</th>
+                            <th>Borrowed</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${activeInventory.map(item => `
+                            <tr>
+                                <td><strong>${item.code}</strong></td>
+                                <td>${item.name}</td>
+                                <td>${item.category}</td>
+                                <td>${item.totalQty} ${item.unit}</td>
+                                <td>${item.availableQty} ${item.unit}</td>
+                                <td>${item.totalQty - item.availableQty} ${item.unit}</td>
+                                <td>${getItemStatusBadge(item)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function exportReport(format) {
+    if (!currentReportData || !currentReportType) {
+        showToast('Please generate a report first', 'warning');
+        return;
+    }
+
+    switch (format) {
+        case 'pdf':
+            exportToPDF();
+            break;
+        case 'excel':
+            exportToExcel();
+            break;
+        case 'print':
+            printReport();
+            break;
+    }
+}
+
+function exportToPDF() {
+    showToast('PDF export would require a PDF library. For now, please use Print to save as PDF from your browser.', 'info');
+    printReport();
+}
+
+function exportToExcel() {
+    const reportTitle = document.getElementById('reportTitle').textContent;
+    let csvContent = reportTitle + '\n\n';
+
+    // Extract table data
+    const tables = document.getElementById('reportData').querySelectorAll('table');
+    tables.forEach(table => {
+        const rows = table.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('th, td');
+            const rowData = Array.from(cells).map(cell => {
+                // Remove HTML tags and get text content
+                return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+            });
+            csvContent += rowData.join(',') + '\n';
+        });
+        csvContent += '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${currentReportType}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Report exported to Excel (CSV)', 'success');
+}
+
+function printReport() {
+    const reportTitle = document.getElementById('reportTitle').textContent;
+    const reportContent = document.getElementById('reportData').innerHTML;
+
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write('<html><head><title>' + reportTitle + '</title>');
+    printWindow.document.write('<style>');
+    printWindow.document.write(`
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #0f172a; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 600; }
+        .stat-card { border: 1px solid #e2e8f0; padding: 15px; margin: 10px; display: inline-block; border-radius: 8px; }
+        .stat-label { color: #64748b; font-size: 14px; margin-bottom: 8px; }
+        .stat-value { font-size: 32px; font-weight: 700; color: #0f172a; }
+        .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        @@media print {
+            body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        }
+    `);
+    printWindow.document.write('</style></head><body>');
+    printWindow.document.write('<h1>' + reportTitle + '</h1>');
+    printWindow.document.write('<p>Generated on: ' + new Date().toLocaleString() + '</p>');
+    printWindow.document.write(reportContent);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+
+    setTimeout(() => {
+        printWindow.print();
+    }, 250);
+    showToast('Opening print dialog...', 'success');
+}
+</script>

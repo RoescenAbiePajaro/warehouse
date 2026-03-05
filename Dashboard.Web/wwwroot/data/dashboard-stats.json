@@ -1,0 +1,32 @@
+{
+  "totalItems": 156,
+  "totalCategories": 5,
+  "lowStockItems": 8,
+  "activeBorrows": 12,
+  "recentTransactions": [
+    {
+      "id": 1,
+      "type": "Borrow",
+      "item": "Office Chair",
+      "user": "John Smith",
+      "date": "2024-02-15",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "type": "Return",
+      "item": "Laptop Computer",
+      "user": "Sarah Johnson",
+      "date": "2024-02-14",
+      "status": "Completed"
+    },
+    {
+      "id": 3,
+      "type": "Add",
+      "item": "Printer Paper",
+      "user": "Admin",
+      "date": "2024-02-13",
+      "status": "Completed"
+    }
+  ]
+}

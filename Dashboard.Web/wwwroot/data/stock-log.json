@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "itemCode": "INV001",
+    "itemName": "Office Chair",
+    "action": "borrowed",
+    "quantity": 2,
+    "totalQty": 50,
+    "availableQty": 48,
+    "timestamp": "2024-02-15T10:30:00",
+    "user": "John Smith",
+    "notes": "Borrowed for office setup"
+  },
+  {
+    "id": 2,
+    "itemCode": "INV002",
+    "itemName": "Laptop Computer",
+    "action": "returned",
+    "quantity": 1,
+    "totalQty": 20,
+    "availableQty": 6,
+    "timestamp": "2024-02-14T15:45:00",
+    "user": "Sarah Johnson",
+    "notes": "Returned in good condition"
+  },
+  {
+    "id": 3,
+    "itemCode": "INV003",
+    "itemName": "Printer Paper",
+    "action": "added",
+    "quantity": 50,
+    "totalQty": 100,
+    "availableQty": 100,
+    "timestamp": "2024-02-13T09:15:00",
+    "user": "Admin",
+    "notes": "New stock added"
+  },
+  {
+    "id": 4,
+    "itemCode": "INV004",
+    "itemName": "Desk Lamp",
+    "action": "adjusted",
+    "quantity": -2,
+    "totalQty": 30,
+    "availableQty": 28,
+    "timestamp": "2024-02-12T14:20:00",
+    "user": "Mike Wilson",
+    "notes": "Stock adjustment - damaged items"
+  },
+  {
+    "id": 5,
+    "itemCode": "INV005",
+    "itemName": "Wireless Mouse",
+    "action": "archived",
+    "quantity": 5,
+    "totalQty": 15,
+    "availableQty": 2,
+    "timestamp": "2024-02-11T11:30:00",
+    "user": "Admin",
+    "notes": "Archived obsolete models"
+  }
+]

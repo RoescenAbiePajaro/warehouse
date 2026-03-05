@@ -1,0 +1,30 @@
+[
+  {
+    "itemCode": "OLD001",
+    "name": "Old Desktop Computer",
+    "category": "Electronics",
+    "totalQuantity": 5,
+    "availableQuantity": 0,
+    "unit": "units",
+    "status": "Archived",
+    "description": "Obsolete desktop models from 2018",
+    "unitPrice": 0,
+    "location": "Storage Room C",
+    "archivedDate": "2024-01-15",
+    "archiveReason": "Obsolete equipment"
+  },
+  {
+    "itemCode": "OLD002",
+    "name": "CRT Monitor",
+    "category": "Electronics",
+    "totalQuantity": 10,
+    "availableQuantity": 0,
+    "unit": "units",
+    "status": "Archived",
+    "description": "Old CRT monitors no longer in use",
+    "unitPrice": 0,
+    "location": "Storage Room C",
+    "archivedDate": "2024-01-20",
+    "archiveReason": "Replaced with LCD monitors"
+  }
+]

@@ -1,0 +1,123 @@
+@page
+@{
+    ViewData["Title"] = "Stock Movement Log";
+}
+
+<div id="stock-log-page" class="page">
+    <div class="header">
+        <h1>Stock Movement Log</h1>
+        <p>Track all inventory changes and movements</p>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <svg class="search-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" class="form-control" id="stockLogSearch" placeholder="Search logs...">
+        </div>
+        <select class="form-control" id="actionFilter" style="width: auto; min-width: 150px;">
+            <option value="">All Actions</option>
+            <option value="added">Added</option>
+            <option value="borrowed">Borrowed</option>
+            <option value="returned">Returned</option>
+            <option value="adjusted">Adjusted</option>
+            <option value="archived">Archived</option>
+        </select>
+        <input type="date" class="form-control" id="logStartDate" style="width: auto;" placeholder="Start Date">
+        <input type="date" class="form-control" id="logEndDate" style="width: auto;" placeholder="End Date">
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Particular Code</th>
+                        <th>Particular</th>
+                        <th>Action</th>
+                        <th>Qty Change</th>
+                        <th>Previous Stock</th>
+                        <th>New Stock</th>
+                        <th>Reference</th>
+                    </tr>
+                </thead>
+                <tbody id="stockLogTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadStockLog();
+});
+
+async function loadStockLog() {
+    const searchTerm = document.getElementById('stockLogSearch').value.toLowerCase();
+    const action = document.getElementById('actionFilter').value;
+    const startDate = document.getElementById('logStartDate').value;
+    const endDate = document.getElementById('logEndDate').value;
+    
+    try {
+        const response = await fetch('/wwwroot/data/stock-log.json');
+        const logs = await response.json();
+        
+        // Apply filters
+        let filteredLogs = logs;
+        if (searchTerm) {
+            filteredLogs = filteredLogs.filter(log => 
+                log.itemCode.toLowerCase().includes(searchTerm) || 
+                log.itemName.toLowerCase().includes(searchTerm) ||
+                log.user.toLowerCase().includes(searchTerm)
+            );
+        }
+        if (action) {
+            filteredLogs = filteredLogs.filter(log => log.action === action);
+        }
+        if (startDate) {
+            filteredLogs = filteredLogs.filter(log => log.timestamp >= startDate);
+        }
+        if (endDate) {
+            filteredLogs = filteredLogs.filter(log => log.timestamp <= endDate + 'T23:59:59');
+        }
+        
+        const tableBody = document.getElementById('stockLogTable');
+        
+        if (filteredLogs.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <p>No stock log entries found.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = filteredLogs.map(log => `
+                <tr>
+                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td>${log.itemCode}</td>
+                    <td>${log.itemName}</td>
+                    <td><span class="status-badge status-${log.action}">${log.action}</span></td>
+                    <td>${log.quantity > 0 ? '+' : ''}${log.quantity}</td>
+                    <td>${log.totalQty - log.quantity}</td>
+                    <td>${log.availableQty}</td>
+                    <td>${log.notes || '-'}</td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading stock log:', error);
+    }
+}
+
+// Add event listeners for real-time filtering
+document.getElementById('stockLogSearch')?.addEventListener('input', loadStockLog);
+document.getElementById('actionFilter')?.addEventListener('change', loadStockLog);
+document.getElementById('logStartDate')?.addEventListener('change', loadStockLog);
+document.getElementById('logEndDate')?.addEventListener('change', loadStockLog);
+</script>

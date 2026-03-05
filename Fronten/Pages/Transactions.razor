@@ -1,0 +1,145 @@
+@page "/transactions"
+
+<PageTitle>Transactions</PageTitle>
+
+<h3>Transaction History</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <select class="form-select">
+            <option selected>All Types</option>
+            <option>Borrow</option>
+            <option>Return</option>
+            <option>Reservation</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select">
+            <option selected>All Status</option>
+            <option>Active</option>
+            <option>Completed</option>
+            <option>Overdue</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="date" class="form-control" placeholder="From Date">
+    </div>
+    <div class="col-md-3">
+        <input type="date" class="form-control" placeholder="To Date">
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Search transactions...">
+            <button class="btn btn-outline-secondary" type="button">Search</button>
+        </div>
+    </div>
+    <div class="col-md-6 text-end">
+        <button class="btn btn-primary">Export to Excel</button>
+        <button class="btn btn-secondary">Print</button>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Transaction ID</th>
+                <th>Type</th>
+                <th>Item</th>
+                <th>User</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>T001</td>
+                <td><span class="badge bg-info">Borrow</span></td>
+                <td>Laptop - Dell XPS 13</td>
+                <td>John Doe</td>
+                <td>1</td>
+                <td>Mar 3, 2026</td>
+                <td>Mar 17, 2026</td>
+                <td><span class="badge bg-success">Active</span></td>
+                <td>
+                    <button class="btn btn-sm btn-info">View</button>
+                    <button class="btn btn-sm btn-warning">Edit</button>
+                </td>
+            </tr>
+            <tr>
+                <td>T002</td>
+                <td><span class="badge bg-success">Return</span></td>
+                <td>Projector - Epson EB-X41</td>
+                <td>Jane Smith</td>
+                <td>1</td>
+                <td>Mar 3, 2026</td>
+                <td>-</td>
+                <td><span class="badge bg-secondary">Completed</span></td>
+                <td>
+                    <button class="btn btn-sm btn-info">View</button>
+                </td>
+            </tr>
+            <tr>
+                <td>T003</td>
+                <td><span class="badge bg-info">Borrow</span></td>
+                <td>HDMI Cable - 10ft</td>
+                <td>Mike Johnson</td>
+                <td>3</td>
+                <td>Mar 2, 2026</td>
+                <td>Mar 16, 2026</td>
+                <td><span class="badge bg-warning">Due Soon</span></td>
+                <td>
+                    <button class="btn btn-sm btn-info">View</button>
+                    <button class="btn btn-sm btn-warning">Edit</button>
+                </td>
+            </tr>
+            <tr>
+                <td>T004</td>
+                <td><span class="badge bg-info">Borrow</span></td>
+                <td>Wireless Mouse - Logitech</td>
+                <td>Sarah Williams</td>
+                <td>2</td>
+                <td>Feb 28, 2026</td>
+                <td>Mar 14, 2026</td>
+                <td><span class="badge bg-danger">Overdue</span></td>
+                <td>
+                    <button class="btn btn-sm btn-danger">Notify</button>
+                    <button class="btn btn-sm btn-info">View</button>
+                </td>
+            </tr>
+            <tr>
+                <td>T005</td>
+                <td><span class="badge bg-success">Return</span></td>
+                <td>Laptop - HP EliteBook</td>
+                <td>David Brown</td>
+                <td>1</td>
+                <td>Mar 1, 2026</td>
+                <td>-</td>
+                <td><span class="badge bg-secondary">Completed</span></td>
+                <td>
+                    <button class="btn btn-sm btn-info">View</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<nav>
+    <ul class="pagination justify-content-center">
+        <li class="page-item disabled">
+            <a class="page-link" href="#" tabindex="-1">Previous</a>
+        </li>
+        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item">
+            <a class="page-link" href="#">Next</a>
+        </li>
+    </ul>
+</nav>

@@ -1,0 +1,127 @@
+@page
+@{
+    ViewData["Title"] = "Transaction History";
+}
+
+<div id="transactions-page" class="page">
+    <div class="header">
+        <h1>Transaction History</h1>
+        <p>Complete history of all borrowing transactions</p>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <svg class="search-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" class="form-control" id="transactionSearch" placeholder="Search transactions...">
+        </div>
+        <input type="date" class="form-control" id="startDateFilter" style="width: auto;" placeholder="Start Date">
+        <input type="date" class="form-control" id="endDateFilter" style="width: auto;" placeholder="End Date">
+        <select class="form-control" id="transactionStatusFilter" style="width: auto; min-width: 150px;">
+            <option value="">All Status</option>
+            <option value="released">Released</option>
+            <option value="returned">Returned</option>
+            <option value="overdue">Overdue</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Borrower</th>
+                        <th>Particulars</th>
+                        <th>Release Date</th>
+                        <th>Expected Return</th>
+                        <th>Actual Return</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadTransactions();
+});
+
+async function loadTransactions() {
+    const searchTerm = document.getElementById('transactionSearch').value.toLowerCase();
+    const startDate = document.getElementById('startDateFilter').value;
+    const endDate = document.getElementById('endDateFilter').value;
+    const status = document.getElementById('transactionStatusFilter').value;
+    
+    try {
+        const response = await fetch('/wwwroot/data/transactions.json');
+        const transactions = await response.json();
+        
+        // Apply filters
+        let filteredTransactions = transactions;
+        if (searchTerm) {
+            filteredTransactions = filteredTransactions.filter(trx => 
+                trx.id.toLowerCase().includes(searchTerm) || 
+                trx.borrowerName.toLowerCase().includes(searchTerm) ||
+                trx.purpose.toLowerCase().includes(searchTerm)
+            );
+        }
+        if (startDate) {
+            filteredTransactions = filteredTransactions.filter(trx => trx.borrowDate >= startDate);
+        }
+        if (endDate) {
+            filteredTransactions = filteredTransactions.filter(trx => trx.borrowDate <= endDate);
+        }
+        if (status) {
+            filteredTransactions = filteredTransactions.filter(trx => trx.status === status);
+        }
+        
+        const tableBody = document.getElementById('transactionsTable');
+        
+        if (filteredTransactions.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <p>No transactions found.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            tableBody.innerHTML = filteredTransactions.map(trx => `
+                <tr>
+                    <td>${trx.id}</td>
+                    <td>${trx.borrowerName}</td>
+                    <td>${trx.items.map(item => `${item.itemName} (${item.quantity} ${item.unit})`).join(', ')}</td>
+                    <td>${trx.borrowDate}</td>
+                    <td>${trx.expectedReturnDate}</td>
+                    <td>${trx.actualReturnDate || '-'}</td>
+                    <td><span class="status-badge status-${trx.status}">${trx.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewTransactionDetails('${trx.id}')">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading transactions:', error);
+    }
+}
+
+function viewTransactionDetails(transactionId) {
+    alert(`Transaction Details: ${transactionId}\n(Note: This is a demo with static data)`);
+}
+
+// Add event listeners for real-time filtering
+document.getElementById('transactionSearch')?.addEventListener('input', loadTransactions);
+document.getElementById('startDateFilter')?.addEventListener('change', loadTransactions);
+document.getElementById('endDateFilter')?.addEventListener('change', loadTransactions);
+document.getElementById('transactionStatusFilter')?.addEventListener('change', loadTransactions);
+</script>

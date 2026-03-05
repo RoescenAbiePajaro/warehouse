@@ -1,0 +1,62 @@
+[
+  {
+    "itemCode": "INV001",
+    "name": "Office Chair",
+    "category": "Furniture",
+    "totalQuantity": 50,
+    "availableQuantity": 45,
+    "unit": "pcs",
+    "status": "Available",
+    "description": "Ergonomic office chair with lumbar support",
+    "unitPrice": 299.99,
+    "location": "Warehouse A"
+  },
+  {
+    "itemCode": "INV002",
+    "name": "Laptop Computer",
+    "category": "Electronics",
+    "totalQuantity": 20,
+    "availableQuantity": 5,
+    "unit": "units",
+    "status": "Low Stock",
+    "description": "Business laptop with 16GB RAM and 512GB SSD",
+    "unitPrice": 1299.99,
+    "location": "Storage Room B"
+  },
+  {
+    "itemCode": "INV003",
+    "name": "Printer Paper",
+    "category": "Supplies",
+    "totalQuantity": 100,
+    "availableQuantity": 100,
+    "unit": "reams",
+    "status": "Available",
+    "description": "Standard A4 printer paper, 500 sheets per ream",
+    "unitPrice": 12.99,
+    "location": "Supply Cabinet"
+  },
+  {
+    "itemCode": "INV004",
+    "name": "Desk Lamp",
+    "category": "Furniture",
+    "totalQuantity": 30,
+    "availableQuantity": 28,
+    "unit": "pcs",
+    "status": "Available",
+    "description": "LED desk lamp with adjustable brightness",
+    "unitPrice": 45.99,
+    "location": "Warehouse A"
+  },
+  {
+    "itemCode": "INV005",
+    "name": "Wireless Mouse",
+    "category": "Electronics",
+    "totalQuantity": 15,
+    "availableQuantity": 2,
+    "unit": "units",
+    "status": "Low Stock",
+    "description": "Ergonomic wireless mouse with USB receiver",
+    "unitPrice": 25.99,
+    "location": "Storage Room B"
+  }
+]
